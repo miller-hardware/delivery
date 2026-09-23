@@ -256,6 +256,9 @@ nav{background:var(--g8);overflow-x:auto;white-space:nowrap;-webkit-overflow-scr
 .receipt-prev-pdf{background:var(--g0);border:1px solid var(--bd);border-radius:6px;padding:14px 18px;display:flex;align-items:center;gap:10px}
 .receipt-prev-pdf span{font-size:.9rem;font-weight:600;color:var(--ink)}
 .receipt-clear{position:absolute;top:6px;right:6px;background:var(--red);color:var(--white);border:none;cursor:pointer;font-size:.7rem;padding:3px 8px;border-radius:3px;font-family:'Barlow Condensed',sans-serif;font-weight:700;letter-spacing:1px}
+.photo-gallery{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.photo-thumb-wrap{position:relative;width:84px;height:84px}
+.photo-thumb{width:84px;height:84px;object-fit:cover;border:1px solid var(--bd);border-radius:6px;cursor:pointer;display:block}
 .btn-save{font-family:'Barlow Condensed',sans-serif;font-size:.95rem;font-weight:700;letter-spacing:1px;background:var(--red);color:var(--white);border:none;padding:11px 24px;border-radius:6px;cursor:pointer;text-transform:uppercase}
 .btn-save:hover{background:var(--red-dk)}
 .btn-cancel{font-family:'Barlow Condensed',sans-serif;font-size:.95rem;font-weight:700;letter-spacing:1px;background:transparent;color:var(--g5);border:2px solid var(--bd);padding:10px 18px;border-radius:6px;cursor:pointer;text-transform:uppercase}
@@ -416,8 +419,8 @@ nav{background:var(--g8);overflow-x:auto;white-space:nowrap;-webkit-overflow-scr
 <nav>
   <div class="nav-inner">
     <button class="tab active" onclick="switchTab('dash',this)">Dashboard</button>
-    <button class="tab" onclick="switchTab('out',this)">Deliveries <span class="pill" id="p-out">0</span></button>
-    <button class="tab" onclick="switchTab('in',this)">Incoming <span class="pill" id="p-in">0</span></button>
+    <button class="tab" onclick="switchTab('out',this)">Shipping <span class="pill" id="p-out">0</span></button>
+    <button class="tab" onclick="switchTab('in',this)">Receiving <span class="pill" id="p-in">0</span></button>
     <button class="tab" onclick="switchTab('orders',this)">Order List <span class="pill" id="p-ol">0</span></button>
     <button class="tab" onclick="switchTab('equipment',this)">Equipment <span class="pill" id="p-equip">0</span></button>
     <button class="tab" onclick="switchTab('tasks',this)">Tasks <span class="pill" id="p-tasks">0</span></button>
@@ -455,33 +458,30 @@ nav{background:var(--g8);overflow-x:auto;white-space:nowrap;-webkit-overflow-scr
   </div>
 </div>
 
-<!-- DELIVERIES (Out + History merged) -->
+<!-- SHIPPING (delivery log — notes + photos) -->
 <div id="panel-out" class="panel">
   <div class="stats" id="out-stats"></div>
   <div class="bar">
     <div class="bar-left">
-      <input class="srch" type="text" placeholder="Search customer, address…" oninput="renderOut()" id="srch-out">
+      <input class="srch" type="text" placeholder="Search shipments…" oninput="renderOut()" id="srch-out">
     </div>
     <button class="btn btn-red" onclick="openOutForm()">+ New</button>
   </div>
-  <div class="chip-row">
-    <button class="chip" id="chip-show-delivered" onclick="toggleShowDelivered()">Show Completed</button>
-  </div>
   <div class="card-list" id="out-list"></div>
-  <div id="out-empty" class="empty" style="display:none"><span class="empty-ico">🚚</span>No active deliveries.</div>
+  <div id="out-empty" class="empty" style="display:none"><span class="empty-ico">🚚</span>No shipments logged yet.</div>
 </div>
 
-<!-- INCOMING -->
+<!-- RECEIVING (incoming log — notes + photos) -->
 <div id="panel-in" class="panel">
   <div class="stats" id="in-stats"></div>
   <div class="bar">
     <div class="bar-left">
-      <input class="srch" type="text" placeholder="Search vendor, PO, customer…" oninput="renderIn()" id="srch-in">
+      <input class="srch" type="text" placeholder="Search receiving logs…" oninput="renderIn()" id="srch-in">
     </div>
     <button class="btn btn-blue" onclick="openInForm()">+ New</button>
   </div>
   <div class="card-list" id="in-list"></div>
-  <div id="in-empty" class="empty" style="display:none"><span class="empty-ico">📦</span>No inbound orders.</div>
+  <div id="in-empty" class="empty" style="display:none"><span class="empty-ico">📦</span>No receiving logs yet.</div>
 </div>
 
 <!-- ORDER LIST -->
@@ -597,8 +597,8 @@ nav{background:var(--g8);overflow-x:auto;white-space:nowrap;-webkit-overflow-scr
   <div class="sbox">
     <div class="sbox-title">📥 Export &amp; Backup</div>
     <div>
-      <div class="exp-row"><div><div class="exp-lbl">Deliveries</div><div class="exp-desc">All outbound records</div></div><button class="exp-btn" onclick="exportCSV('out')">⬇ CSV</button></div>
-      <div class="exp-row"><div><div class="exp-lbl">Incoming</div><div class="exp-desc">All inbound orders</div></div><button class="exp-btn" onclick="exportCSV('in')">⬇ CSV</button></div>
+      <div class="exp-row"><div><div class="exp-lbl">Shipping</div><div class="exp-desc">All shipping logs</div></div><button class="exp-btn" onclick="exportCSV('out')">⬇ CSV</button></div>
+      <div class="exp-row"><div><div class="exp-lbl">Receiving</div><div class="exp-desc">All receiving logs</div></div><button class="exp-btn" onclick="exportCSV('in')">⬇ CSV</button></div>
       <div class="exp-row"><div><div class="exp-lbl">Order List</div><div class="exp-desc">Items to reorder</div></div><button class="exp-btn" onclick="exportCSV('ol')">⬇ CSV</button></div>
       <div class="exp-row" style="border-top:1px solid var(--bd);padding-top:12px;margin-top:8px"><div><div class="exp-lbl">Full JSON Backup</div><div class="exp-desc">All data in one file</div></div><button class="exp-btn" style="background:var(--ink)" onclick="exportJSON()">⬇ JSON</button></div>
     </div>
@@ -661,95 +661,65 @@ nav{background:var(--g8);overflow-x:auto;white-space:nowrap;-webkit-overflow-scr
   </div>
 </div>
 
-<!-- FORM: DELIVERY OUT -->
+<!-- FORM: SHIPPING (delivery out) -->
 <div class="overlay" id="form-out">
   <div class="modal">
-    <div class="mhdr"><span class="mtitle" id="form-out-title">New Delivery</span><button class="mclose" onclick="closeAll()">×</button></div>
+    <div class="mhdr"><span class="mtitle" id="form-out-title">New Shipment</span><button class="mclose" onclick="closeAll()">×</button></div>
     <div class="mbody">
       <div class="fg">
+        <div class="fgrp"><label>Title *</label><input type="text" id="o-title" placeholder="e.g. John Smith — fence posts"></div>
+        <div class="fgrp"><label>Date</label><input type="date" id="o-date"></div>
+        <div class="fgrp"><label>Notes</label><textarea id="o-notes" placeholder="Address, gate code, special instructions…"></textarea></div>
+        <div class="fdiv">📷 Photos — Loading the Truck</div>
         <div class="fgrp">
-          <label>Customer *</label>
-          <div id="out-cust-picker"></div>
-        </div>
-        <div class="fr">
-          <div class="fgrp"><label>Delivery Date</label><input type="date" id="o-date"></div>
-          <div class="fgrp"><label>Time Window</label><input type="text" id="o-window" placeholder="e.g. 8am – 11am"></div>
-        </div>
-        <div class="fgrp"><label>Driver</label><input type="text" id="o-driver" list="staff-datalist" placeholder="Who's running this?"></div>
-        <div class="fgrp">
-          <label>Notify (up to 3 people)</label>
-          <div id="out-assignee-picker"></div>
-        </div>
-        <div class="fgrp">
-          <label class="fchk"><input type="checkbox" id="o-alt-addr-chk" onchange="toggleAltAddress()"> Deliver to a different address than the one on file</label>
-          <div id="o-alt-addr-wrap" style="display:none;margin-top:6px">
-            <input type="text" id="o-alt-address" placeholder="Street, City, ZIP for this delivery">
+          <div class="receipt-area" onclick="document.getElementById('o-loaded-file').click()">
+            <input type="file" accept="image/*" id="o-loaded-file" onchange="handlePhotoAdd(event,'out','a')" multiple style="display:none">
+            <div class="receipt-lbl"><span class="receipt-ico">📷</span><div class="receipt-txt">Tap to add photo(s)</div><div class="receipt-sub">Camera or file — add as many as you need</div></div>
           </div>
+          <div class="photo-gallery" id="o-a-gallery"></div>
         </div>
+        <div class="fdiv">📷 Photos — Delivered</div>
         <div class="fgrp">
-          <label>Refine Location with a Pin (optional)</label>
-          <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
-            <button type="button" class="sbtn-ghost" onclick="dropPinHere()">📍 Drop a Pin (My Current Location)</button>
-            <span id="o-pin-status" style="font-size:.85rem;color:var(--g5)"></span>
+          <div class="receipt-area" onclick="document.getElementById('o-delivered-file').click()">
+            <input type="file" accept="image/*" id="o-delivered-file" onchange="handlePhotoAdd(event,'out','b')" multiple style="display:none">
+            <div class="receipt-lbl"><span class="receipt-ico">📷</span><div class="receipt-txt">Tap to add photo(s)</div><div class="receipt-sub">Camera or file — add as many as you need</div></div>
           </div>
-          <input type="url" id="o-maplink" placeholder="…or paste a Google Maps link manually" style="margin-top:6px">
-        </div>
-        <div class="fgrp"><label>Notes</label><textarea id="o-notes" placeholder="Gate code, special instructions…"></textarea></div>
-        <div class="fgrp">
-          <label>Status</label>
-          <select id="o-status"><option>Ordered</option><option>Built</option><option>Out for Delivery</option><option>Delivered</option></select>
-        </div>
-        <div class="fdiv">Receipt / Document (optional)</div>
-        <div class="fgrp">
-          <div class="receipt-area" id="o-receipt-area">
-            <input type="file" accept="image/*,application/pdf" id="o-receipt-file" onchange="handleReceipt(event,'o')">
-            <div class="receipt-lbl">
-              <span class="receipt-ico">📄</span>
-              <div class="receipt-txt">Tap to upload receipt</div>
-              <div class="receipt-sub">Photo or PDF — camera or file</div>
-            </div>
-          </div>
-          <div id="o-receipt-prev"></div>
+          <div class="photo-gallery" id="o-b-gallery"></div>
         </div>
       </div>
     </div>
-    <div class="mfoot"><button class="btn-cancel" onclick="closeAll()">Cancel</button><button class="btn-save" onclick="saveOut()">Save Delivery</button></div>
+    <div class="mfoot"><button class="btn-cancel" onclick="closeAll()">Cancel</button><button class="btn-save" onclick="saveOut()">Save Shipment</button></div>
   </div>
 </div>
 
-<!-- FORM: INBOUND -->
+<!-- FORM: RECEIVING (incoming) -->
 <div class="overlay" id="form-in">
   <div class="modal">
-    <div class="mhdr"><span class="mtitle" id="form-in-title">New Inbound Order</span><button class="mclose" onclick="closeAll()">×</button></div>
+    <div class="mhdr"><span class="mtitle" id="form-in-title">New Receiving Log</span><button class="mclose" onclick="closeAll()">×</button></div>
     <div class="mbody">
       <div class="fg">
-        <div class="fr">
-          <div class="fgrp"><label>Vendor *</label><input type="text" id="i-vendor" placeholder="e.g. Orgill, Prinsco"></div>
-          <div class="fgrp"><label>PO Number</label><input type="text" id="i-po" placeholder="PO-XXXXX"></div>
-        </div>
-        <div class="fgrp"><label>Items / Description</label><textarea id="i-items" placeholder="What's coming in…"></textarea></div>
-        <div class="fr">
-          <div class="fgrp"><label>Expected Date</label><input type="date" id="i-exp"></div>
-          <div class="fgrp"><label>Status</label>
-            <select id="i-status"><option>Ordered</option><option>Partial</option><option>Received</option><option>Overdue</option></select>
-          </div>
-        </div>
-        <div class="fgrp">
-          <label>Notify (up to 3 people)</label>
-          <div id="in-assignee-picker"></div>
-        </div>
-        <label class="fchk"><input type="checkbox" id="i-spec" onchange="toggleSpecOrderUI()"> Special order for a customer</label>
-        <div id="i-cust-wrap" style="display:none">
-          <div class="fgrp">
-            <label>Customer</label>
-            <div id="in-cust-picker"></div>
-          </div>
-        </div>
-        <div class="fgrp"><label>Received Date</label><input type="date" id="i-rcvdate"></div>
+        <div class="fgrp"><label>Vendor *</label><input type="text" id="i-vendor" placeholder="e.g. Orgill, Prinsco"></div>
+        <div class="fgrp"><label>Date</label><input type="date" id="i-date"></div>
         <div class="fgrp"><label>Notes</label><textarea id="i-notes" placeholder="Short shipped, damaged cartons…"></textarea></div>
+        <div class="fdiv">📷 Product Photos</div>
+        <div class="fgrp">
+          <div class="receipt-area" onclick="document.getElementById('i-product-file').click()">
+            <input type="file" accept="image/*" id="i-product-file" onchange="handlePhotoAdd(event,'in','a')" multiple style="display:none">
+            <div class="receipt-lbl"><span class="receipt-ico">📷</span><div class="receipt-txt">Tap to add photo(s)</div><div class="receipt-sub">Camera or file — add as many as you need</div></div>
+          </div>
+          <div class="photo-gallery" id="i-a-gallery"></div>
+        </div>
+        <div class="fdiv">🧾 Packing Slip</div>
+        <div class="fgrp">
+          <div class="receipt-area" onclick="document.getElementById('i-slip-file').click()">
+            <input type="file" accept="image/*" id="i-slip-file" onchange="handlePhotoAdd(event,'in','b')" multiple style="display:none">
+            <div class="receipt-lbl"><span class="receipt-ico">🧾</span><div class="receipt-txt">Tap to add photo(s)</div><div class="receipt-sub">Camera or file — add as many as you need</div></div>
+          </div>
+          <div class="photo-gallery" id="i-b-gallery"></div>
+        </div>
       </div>
     </div>
-    <div class="mfoot"><button class="btn-cancel" onclick="closeAll()">Cancel</button><button class="btn-save" onclick="saveIn()">Save Order</button></div>
+    <div class="mfoot"><button class="btn-cancel" onclick="closeAll()">Cancel</button><button class="btn-save" onclick="saveIn()">Save Receiving Log</button></div>
   </div>
 </div>
 
@@ -811,61 +781,6 @@ nav{background:var(--g8);overflow-x:auto;white-space:nowrap;-webkit-overflow-scr
       </div>
     </div>
     <div class="mfoot"><button class="btn-cancel" onclick="closeAll()">Cancel</button><button class="btn-save" style="background:var(--amber)" onclick="saveTask()">Save Task</button></div>
-  </div>
-</div>
-
-<!-- SIGNATURE PAD -->
-<div class="overlay" id="sig-modal" style="z-index:1600">
-  <div class="modal center" style="max-width:520px">
-    <div class="mhdr"><span class="mtitle">Customer Signature</span><button class="mclose" onclick="closeAll()">×</button></div>
-    <div class="mbody">
-      <div style="font-size:.85rem;color:var(--g5);margin-bottom:10px">By signing below, I confirm receipt of this delivery in satisfactory condition.</div>
-      <canvas id="sig-canvas" class="sig-canvas" width="600" height="220"></canvas>
-    </div>
-    <div class="mfoot">
-      <button class="sbtn-ghost" onclick="clearSig()">Clear</button>
-      <button class="btn-cancel" onclick="closeAll()">Cancel</button>
-      <button class="btn-save" onclick="saveSig()">Save Signature</button>
-    </div>
-  </div>
-</div>
-
-<!-- COULDN'T DELIVER -->
-<div class="overlay" id="fail-modal" style="z-index:1600">
-  <div class="modal center" style="max-width:460px">
-    <div class="mhdr"><span class="mtitle">Couldn't Deliver</span><button class="mclose" onclick="closeAll()">×</button></div>
-    <div class="mbody">
-      <div class="fg">
-        <div class="fgrp">
-          <label>Reason</label>
-          <select id="fail-reason">
-            <option value="Nobody Home">Nobody Home</option>
-            <option value="Gate Locked / Blocked">Gate Locked / Blocked</option>
-            <option value="Couldn't Access Driveway">Couldn't Access Driveway</option>
-            <option value="Customer Refused">Customer Refused</option>
-            <option value="Weather">Weather</option>
-            <option value="Other">Other</option>
-          </select>
-        </div>
-        <div class="fgrp"><label>Notes</label><textarea id="fail-notes" placeholder="Anything else worth noting…"></textarea></div>
-        <div class="fdiv">Photo (optional)</div>
-        <div class="fgrp">
-          <div class="receipt-area" id="fail-photo-area">
-            <input type="file" accept="image/*" capture="environment" id="fail-photo-file" onchange="handleFailPhoto(event)">
-            <div class="receipt-lbl">
-              <span class="receipt-ico">📷</span>
-              <div class="receipt-txt">Tap to snap a photo</div>
-              <div class="receipt-sub">Locked gate, blocked driveway, etc.</div>
-            </div>
-          </div>
-          <div id="fail-photo-prev"></div>
-        </div>
-      </div>
-    </div>
-    <div class="mfoot">
-      <button class="btn-cancel" onclick="closeAll()">Cancel</button>
-      <button class="btn-save" style="background:var(--red)" onclick="saveFailedAttempt()">Save &amp; Reschedule</button>
-    </div>
   </div>
 </div>
 
@@ -943,6 +858,15 @@ nav{background:var(--g8);overflow-x:auto;white-space:nowrap;-webkit-overflow-scr
   </div>
 </div>
 
+<!-- NOTIFY: ORDER ARRIVED -->
+<div class="overlay" id="notify-arrive-popup">
+  <div class="modal center" style="max-width:380px;border-radius:8px;margin:auto">
+    <div class="mhdr"><span class="mtitle">Notify: Order Arrived</span><button class="mclose" onclick="closeAll()">×</button></div>
+    <div class="mbody" id="notify-arrive-body"></div>
+    <div class="mfoot"><button class="btn-cancel" onclick="closeAll()">Close</button></div>
+  </div>
+</div>
+
 
 <!-- LIGHTBOX -->
 <div class="lightbox" id="lightbox" onclick="document.getElementById('lightbox').classList.remove('open')">
@@ -951,7 +875,6 @@ nav{background:var(--g8);overflow-x:auto;white-space:nowrap;-webkit-overflow-scr
 </div>
 
 <!-- Hidden inputs used by JS -->
-<input type="file" id="pod-photo-input" accept="image/*" capture="environment" style="display:none" onchange="handlePodPhoto(event)">
 <datalist id="staff-datalist"></datalist>
 <datalist id="equip-type-datalist"></datalist>
 
@@ -982,28 +905,6 @@ nav{background:var(--g8);overflow-x:auto;white-space:nowrap;-webkit-overflow-scr
     </div>
     <div class="mfoot" style="display:block">
       <button class="btn-save" style="width:100%" onclick="closeInstallPrompt()">Continue to App</button>
-    </div>
-  </div>
-</div>
-
-<!-- SIGN IN TO SAVE A NEW CUSTOMER (only action that needs a real account) -->
-<div class="overlay" id="cust-signin-modal" style="z-index:1700">
-  <div class="modal center" style="max-width:360px">
-    <div class="mhdr"><span class="mtitle">Sign In to Save This Customer</span><button class="mclose" onclick="closeAll()">×</button></div>
-    <div class="mbody">
-      <p style="font-size:.85rem;color:var(--g5);margin-bottom:12px">Adding a brand-new customer needs your real account — the same login as the Saw Shop app. Ask Michael if you don't have one yet.</p>
-      <div class="fgrp">
-        <label>Name or Email</label>
-        <input type="text" id="cust-signin-name" autocomplete="username" onkeydown="if(event.key==='Enter')doCustomerSignIn()">
-      </div>
-      <div class="fgrp" style="margin-top:10px">
-        <label>Password</label>
-        <input type="password" id="cust-signin-pass" autocomplete="current-password" onkeydown="if(event.key==='Enter')doCustomerSignIn()">
-      </div>
-      <div id="cust-signin-err" style="color:var(--red);font-size:.82rem;min-height:16px;margin-top:8px;text-align:center"></div>
-    </div>
-    <div class="mfoot" style="display:block">
-      <button id="cust-signin-btn" class="btn-save" style="width:100%" onclick="doCustomerSignIn()">Sign In &amp; Save</button>
     </div>
   </div>
 </div>
@@ -1054,13 +955,10 @@ const R = {
   notify: db.ref('dlv3_notify_outbox')
 };
 
-// ── AUTH (silent, automatic — no password screen for normal use. Identity for
+// ── AUTH (silent, automatic — no password screen at all. Identity for
 //    tasks/notifications lives entirely in device staff self-registration below.
-//    Anonymous sign-in satisfies most Firebase rules, but the shared `customers`
-//    node (Saw Shop's security lockdown) specifically requires a REAL account —
-//    anonymous auth gets PERMISSION_DENIED there. So: silent anonymous sign-in
-//    unlocks the app for everything, and only the "save a new customer" action
-//    additionally requires a real sign-in, via requireRealSignIn() below.) ─────
+//    Anonymous sign-in unlocks the whole app; nothing in this app writes to the
+//    shared `customers` node anymore, so there's no real-account exception.) ──
 let AUTH=null, CURRENT_USER=null;
 const WHOAMI_KEY = 'dlv3_whoami_name';
 function myDisplayName(){
@@ -1079,52 +977,17 @@ AUTH.onAuthStateChanged(user=>{
   else { AUTH.signInAnonymously().catch(e=>console.error('Silent sign-in failed:', e)); }
 });
 
-// Gate for the one action that needs a REAL (non-anonymous) account: saving a new customer.
-let _pendingRealSignInAction = null;
-function requireRealSignIn(onSuccess){
-  if(CURRENT_USER && !CURRENT_USER.isAnonymous){ onSuccess(); return; }
-  _pendingRealSignInAction = onSuccess;
-  const nameEl=document.getElementById('cust-signin-name'), passEl=document.getElementById('cust-signin-pass'), errEl=document.getElementById('cust-signin-err');
-  if(nameEl) nameEl.value=''; if(passEl) passEl.value=''; if(errEl) errEl.textContent='';
-  openOv('cust-signin-modal');
-}
-function doCustomerSignIn(){
-  const v = (document.getElementById('cust-signin-name').value||'').trim();
-  const pw = document.getElementById('cust-signin-pass').value||'';
-  const errEl = document.getElementById('cust-signin-err'); errEl.textContent='';
-  if(!v||!pw){ errEl.textContent='Enter your name/email and password.'; return; }
-  const email = v.indexOf('@')>=0 ? v : (v.toLowerCase().replace(/\s+/g,'')+'@millersawshop.local');
-  const btn = document.getElementById('cust-signin-btn');
-  if(btn){ btn.disabled=true; btn.textContent='Signing in…'; }
-  AUTH.signInWithEmailAndPassword(email,pw).then(()=>{
-    closeAll();
-    const action = _pendingRealSignInAction; _pendingRealSignInAction = null;
-    if(action) action();
-  }).catch(e=>{
-    const code = e&&e.code||'';
-    errEl.textContent = (code.indexOf('wrong-password')>=0||code.indexOf('user-not-found')>=0||code.indexOf('invalid-credential')>=0||code.indexOf('invalid-login')>=0) ? 'Wrong name or password.'
-      : (code.indexOf('operation-not-allowed')>=0||code.indexOf('configuration-not-found')>=0) ? "Sign-in isn't enabled yet — finish the Firebase setup step."
-      : code.indexOf('too-many-requests')>=0 ? 'Too many attempts — wait a minute and try again.'
-      : code.indexOf('network')>=0 ? 'No connection — check internet and try again.'
-      : (e.message||'Sign-in failed.');
-  }).then(()=>{ if(btn){ btn.disabled=false; btn.textContent='Sign In'; } });
-}
-
 // ── STATE ─────────────────────────────────────────────────────────────────────
 let outRecs=[], inRecs=[], olRecs=[], taskRecs=[], chkRecs=[], recurTasks=[], staffList=[], equipList=[], checkTypes=[], equipChecks=[];
 let custs = {}; // shared customers, keyed by id
 let hoursConfig = {Mon:{o:'07:00',c:'17:00',x:false},Tue:{o:'07:00',c:'17:00',x:false},Wed:{o:'07:00',c:'17:00',x:false},Thu:{o:'07:00',c:'17:00',x:false},Fri:{o:'07:00',c:'17:00',x:false},Sat:{o:'08:00',c:'12:00',x:false},Sun:{o:'08:00',c:'12:00',x:true}};
 let editKey = {out:null, in:null, ol:null, task:null, equip:null};
-let tmpReceipt = {o:null, oType:null};
-let showDelivered = false;
 const TODAY = ()=>new Date().toISOString().slice(0,10);
 function genId(){ return Date.now().toString(36)+Math.random().toString(36).slice(2,5); }
 function esc(s){return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
 function fmtDate(d){if(!d)return'—';try{const[y,m,dy]=d.split('-');return['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][+m-1]+' '+(+dy)+', '+y;}catch{return d;}}
+// Legacy fallback only: old Delivery records linked a customer instead of a free-text title.
 function custName(id){ const c=custs[id]; if(!c) return '—'; return ((c.first||'')+' '+(c.last||'')).trim()||'—'; }
-function custPhone(id){ return (custs[id]||{}).phone||''; }
-function custAddr(id){ return (custs[id]||{}).addr||''; }
-function deliveryAddr(r){ return r.altAddress || custAddr(r.custId); }
 
 // ── SMS (free, manual — opens the user's own Messages app, they hit send) ────
 function sendSMS(phone, msg){
@@ -1270,8 +1133,8 @@ function renderCal(){
     if(!events[date]) events[date] = [];
     events[date].push({type, label, key});
   };
-  outRecs.filter(r=>r.status!=='Delivered').forEach(r => addEv(r.date, 'red', custName(r.custId), r._k));
-  inRecs.filter(r=>r.status!=='Received').forEach(r => addEv(r.expected, 'blue', r.vendor||'Inbound', r._k));
+  outRecs.forEach(r => addEv(r.date, 'red', r.title||(r.custId?custName(r.custId):'')||'Shipment', r._k));
+  inRecs.forEach(r => addEv(r.date||r.expected, 'blue', r.vendor||'Receiving', r._k));
   taskRecs.filter(r=>!r.done).forEach(r => addEv(r.dueDate, 'amber', r.title||'Task', r._k));
 
   let cells = '';
@@ -1300,22 +1163,17 @@ function renderCal(){
 function renderDash(){
   const el=document.getElementById('today-strip'); if(!el) return;
   const today=TODAY();
-  const delToday=outRecs.filter(r=>r.date===today&&r.status!=='Delivered').length;
-  const inToday=inRecs.filter(r=>r.expected===today&&r.status!=='Received').length;
-  const ovdCount=inRecs.filter(r=>effectiveInStatus(r)==='Overdue').length;
+  const shipToday=outRecs.filter(r=>r.date===today).length;
+  const recvToday=inRecs.filter(r=>(r.date||r.expected)===today).length;
   const tasksDue=taskRecs.filter(r=>r.dueDate===today&&!r.done).length;
   el.innerHTML=`
-    <div class="tstat${delToday?' t-active':''}">
-      <div class="tstat-lbl">Out Today</div>
-      <div class="tstat-val${!delToday?' dim':''}">${delToday}</div>
+    <div class="tstat${shipToday?' t-active':''}">
+      <div class="tstat-lbl">Shipping Today</div>
+      <div class="tstat-val${!shipToday?' dim':''}">${shipToday}</div>
     </div>
-    <div class="tstat${inToday?' t-active':''}">
-      <div class="tstat-lbl">Due In Today</div>
-      <div class="tstat-val${!inToday?' dim':''}">${inToday}</div>
-    </div>
-    <div class="tstat${ovdCount?' t-alert':''}">
-      <div class="tstat-lbl">Overdue</div>
-      <div class="tstat-val${ovdCount?' flash':' dim'}">${ovdCount}</div>
+    <div class="tstat${recvToday?' t-active':''}">
+      <div class="tstat-lbl">Receiving Today</div>
+      <div class="tstat-val${!recvToday?' dim':''}">${recvToday}</div>
     </div>
     <div class="tstat${tasksDue?' t-active':''}">
       <div class="tstat-lbl">Tasks Due</div>
@@ -1325,8 +1183,8 @@ function renderDash(){
 
 function openCalDay(ds){
   const evs = [];
-  outRecs.filter(r=>r.date===ds).forEach(r=>evs.push({type:'red',label:custName(r.custId)+' — '+(r.status||''),tag:'Delivery',key:r._k,tab:'out'}));
-  inRecs.filter(r=>r.expected===ds).forEach(r=>evs.push({type:'blue',label:(r.vendor||'Inbound')+' — '+(r.status||''),tag:r.isSpecialOrder?'Incoming · Special Order':'Incoming',key:r._k,tab:'in'}));
+  outRecs.filter(r=>r.date===ds).forEach(r=>evs.push({type:'red',label:r.title||(r.custId?custName(r.custId):'')||'Shipment',tag:'Shipping',key:r._k,tab:'out'}));
+  inRecs.filter(r=>(r.date||r.expected)===ds).forEach(r=>evs.push({type:'blue',label:r.vendor||'Receiving',tag:'Receiving',key:r._k,tab:'in'}));
   taskRecs.filter(r=>r.dueDate===ds).forEach(r=>evs.push({type:'amber',label:(r.title||'Task')+((r.assignees&&r.assignees.length)?' — '+r.assignees.map(a=>a.name).join(', '):''),tag:'Task'+(r.done?' · Done':''),key:r._k,tab:'task'}));
 
   const [y,m,d] = ds.split('-');
@@ -1335,7 +1193,7 @@ function openCalDay(ds){
 
   let body = '';
   if(!evs.length){
-    body = '<div style="color:var(--g5);font-size:.97rem;text-align:center;padding:16px 0">Nothing scheduled on this day.</div>';
+    body = '<div style="color:var(--g5);font-size:.97rem;text-align:center;padding:16px 0">Nothing logged on this day.</div>';
   } else {
     body = evs.map(e=>`
       <div class="cal-popup-item ${e.type}" onclick="calItemClick('${e.tab}','${e.key}')">
@@ -1347,8 +1205,8 @@ function openCalDay(ds){
       </div>`).join('');
   }
   body += `<div class="cal-popup-add">
-    <button class="btn btn-red" style="flex:1;font-size:.85rem;padding:9px;min-width:100px" onclick="calQuickAdd('out','${ds}')">+ Delivery</button>
-    <button class="btn btn-blue" style="flex:1;font-size:.85rem;padding:9px;min-width:90px" onclick="calQuickAdd('in','${ds}')">+ Incoming</button>
+    <button class="btn btn-red" style="flex:1;font-size:.85rem;padding:9px;min-width:100px" onclick="calQuickAdd('out','${ds}')">+ Shipping</button>
+    <button class="btn btn-blue" style="flex:1;font-size:.85rem;padding:9px;min-width:90px" onclick="calQuickAdd('in','${ds}')">+ Receiving</button>
     <button class="btn" style="flex:1;font-size:.85rem;padding:9px;min-width:80px;background:var(--amber);color:#fff" onclick="calQuickAdd('task','${ds}')">+ Task</button>
   </div>`;
   document.getElementById('cal-popup-body').innerHTML = body;
@@ -1365,7 +1223,7 @@ function calItemClick(tab, key){
 function calQuickAdd(type, ds){
   closeAll();
   if(type==='out'){ openOutForm(); setTimeout(()=>{ const el=document.getElementById('o-date'); if(el)el.value=ds; },50); }
-  else if(type==='in'){ openInForm(); setTimeout(()=>{ const el=document.getElementById('i-exp'); if(el)el.value=ds; },50); }
+  else if(type==='in'){ openInForm(); setTimeout(()=>{ const el=document.getElementById('i-date'); if(el)el.value=ds; },50); }
   else if(type==='task'){ openTaskForm(); setTimeout(()=>{ const el=document.getElementById('tk-due'); if(el)el.value=ds; },50); }
 }
 
@@ -1926,109 +1784,6 @@ function closeInstallPrompt(){
   closeAll();
 }
 
-// ── CUSTOMER PICKER (shared with Saw Shop) ────────────────────────────────────
-// Renders an inline search/select/quick-add widget into a container div.
-// state: {custId: string|null}
-function custPickerHtml(prefix, state){
-  if(state.custId && custs[state.custId]){
-    const c = custs[state.custId];
-    return `<div class="cust-picked">
-      <div>
-        <div class="cust-picked-name">${esc(((c.first||'')+' '+(c.last||'')).trim())}</div>
-        <div class="cust-picked-meta">${[c.phone,c.addr].filter(Boolean).map(esc).join(' · ')||'No phone/address on file'}</div>
-      </div>
-      <button type="button" class="cust-change" onclick="custPickerChange('${prefix}')">Change</button>
-    </div>`;
-  }
-  return `<input type="text" class="srch" id="${prefix}-cust-srch" placeholder="Search name or phone…" oninput="custPickerSearch('${prefix}')" autocomplete="off">
-    <div id="${prefix}-cust-results" class="cust-results" style="display:none;margin-top:6px"></div>`;
-}
-
-const custPickerState = { out:{custId:null}, in:{custId:null} };
-
-function renderCustPicker(prefix){
-  const el = document.getElementById(prefix+'-cust-picker');
-  if(!el) return;
-  el.innerHTML = custPickerHtml(prefix, custPickerState[prefix]);
-}
-
-function custPickerChange(prefix){
-  custPickerState[prefix].custId = null;
-  renderCustPicker(prefix);
-  setTimeout(()=>{ const el=document.getElementById(prefix+'-cust-srch'); if(el) el.focus(); },30);
-}
-
-function custArr(){ return Object.keys(custs).map(id=>({id,...custs[id]})); }
-
-function custPickerSearch(prefix){
-  const raw = (document.getElementById(prefix+'-cust-srch')?.value||'').trim();
-  const resultsEl = document.getElementById(prefix+'-cust-results');
-  if(!resultsEl) return;
-  if(!raw){ resultsEl.style.display='none'; resultsEl.innerHTML=''; return; }
-  const q = raw.toLowerCase();
-  const isPhone = /^[\d\s\-()]+$/.test(raw);
-  let matches = custArr().filter(c=>{
-    if(isPhone){ const ph=(c.phone||'').replace(/\D/g,''), qq=raw.replace(/\D/g,''); return qq && ph.indexOf(qq)>=0; }
-    const fn=(c.first||'').toLowerCase(), ln=(c.last||'').toLowerCase();
-    const parts = q.split(/\s+/);
-    if(parts.length>=2) return (fn.indexOf(parts[0])>=0&&ln.indexOf(parts[1])>=0)||(fn.indexOf(parts[1])>=0&&ln.indexOf(parts[0])>=0);
-    return fn.indexOf(q)>=0||ln.indexOf(q)>=0||(c.phone||'').indexOf(q)>=0;
-  }).slice(0,8);
-
-  let html = matches.map(c=>`
-    <div class="cust-result" onclick="custPickerSelect('${prefix}','${c.id}')">
-      <b>${esc(((c.first||'')+' '+(c.last||'')).trim()||'—')}</b>
-      ${c.phone?` <span>${esc(c.phone)}</span>`:''}
-    </div>`).join('');
-  html += `<div class="cust-new-row" onclick="custPickerNewForm('${prefix}')">+ Add New Customer${raw?': "'+esc(raw)+'"':''}</div>`;
-  resultsEl.innerHTML = html;
-  resultsEl.style.display = 'block';
-}
-
-function custPickerNewForm(prefix){
-  const raw = (document.getElementById(prefix+'-cust-srch')?.value||'').trim();
-  const parts = raw.split(/\s+/);
-  const guessFirst = /^[\d\s\-()]+$/.test(raw) ? '' : (parts[0]||'');
-  const guessLast = /^[\d\s\-()]+$/.test(raw) ? '' : (parts.slice(1).join(' ')||'');
-  const guessPhone = /^[\d\s\-()]+$/.test(raw) ? raw : '';
-  const resultsEl = document.getElementById(prefix+'-cust-results');
-  resultsEl.innerHTML = `<div class="cust-quick-add">
-    <div class="fr">
-      <div class="fgrp"><label>First Name</label><input type="text" id="${prefix}-nc-first" value="${esc(guessFirst)}"></div>
-      <div class="fgrp"><label>Last Name</label><input type="text" id="${prefix}-nc-last" value="${esc(guessLast)}"></div>
-    </div>
-    <div class="fgrp"><label>Phone</label><input type="tel" id="${prefix}-nc-phone" value="${esc(guessPhone)}"></div>
-    <div class="fgrp"><label>Address</label><input type="text" id="${prefix}-nc-addr" placeholder="Street, City, ZIP"></div>
-    <button type="button" class="btn-save" onclick="custPickerSaveNew('${prefix}')">Save &amp; Select Customer</button>
-  </div>`;
-}
-
-function custPickerSaveNew(prefix){
-  const first = document.getElementById(prefix+'-nc-first').value.trim();
-  const last  = document.getElementById(prefix+'-nc-last').value.trim();
-  if(!first && !last){ alert('Enter at least a name.'); return; }
-  const c = { id:null, first, last,
-    phone: document.getElementById(prefix+'-nc-phone').value.trim(),
-    email: '',
-    addr: document.getElementById(prefix+'-nc-addr').value.trim(),
-    notes: '' };
-  requireRealSignIn(()=>{
-    const id = genId();
-    c.id = id;
-    R.customers.child(id).set(c).then(()=>{
-      custs[id] = c;
-      custPickerSelect(prefix, id);
-    }).catch(e=>{
-      console.error('Customer save failed:', e);
-      alert("Couldn't save this customer — "+(e.message||'please try again.'));
-    });
-  });
-}
-
-function custPickerSelect(prefix, custId){
-  custPickerState[prefix].custId = custId;
-  renderCustPicker(prefix);
-}
 
 // ── ASSIGNEE PICKER (shared by Tasks, Deliveries, Incoming — pick 1-3 staff) ──
 const assigneePickerState = { task:[], out:[], in:[] };
@@ -2086,73 +1841,31 @@ function notifyAssignees(kind, r, eventText){
   });
 }
 
-// ── OUTBOUND DELIVERIES ───────────────────────────────────────────────────────
-const OUT_STATUS = ['Ordered','Built','Out for Delivery','Delivered'];
-const OUT_COL = {'Ordered':'var(--purple)','Built':'var(--blue)','Out for Delivery':'var(--amber)','Delivered':'var(--green)'};
-const OUT_BDGE = {'Ordered':'b-scheduled','Built':'b-out','Out for Delivery':'b-partial','Delivered':'b-delivered'};
-const OUT_SCLS = {'Ordered':'s-scheduled','Built':'s-out','Out for Delivery':'s-partial','Delivered':'s-delivered'};
-
+// ── DELIVERIES (simple repository: title, date, notes, photos) ────────────────
 function openOutForm(key){
-  editKey.out=key||null; tmpReceipt.o=null; tmpReceipt.oType=null;
-  const el=document.getElementById('o-receipt-file'); if(el)el.value='';
-  const prev=document.getElementById('o-receipt-prev'); if(prev)prev.innerHTML='';
+  editKey.out=key||null;
   const r=key?outRecs.find(x=>x._k===key):null;
-  document.getElementById('form-out-title').textContent=key?'Edit Delivery':'New Delivery';
-  custPickerState.out.custId = r?.custId || null;
-  renderCustPicker('out');
-  document.getElementById('o-date').value    = r?.date   ||TODAY();
-  document.getElementById('o-window').value  = r?.window ||'';
-  document.getElementById('o-driver').value  = r?.driver ||'';
-  assigneePickerState.out = r?.assignees ? r.assignees.map(a=>({...a})) : [];
-  renderAssigneePicker('out');
-  document.getElementById('o-maplink').value = r?.mapLink||'';
-  document.getElementById('o-pin-status').textContent = '';
-  document.getElementById('o-alt-addr-chk').checked = !!r?.altAddress;
-  document.getElementById('o-alt-address').value = r?.altAddress||'';
-  document.getElementById('o-alt-addr-wrap').style.display = r?.altAddress ? 'block' : 'none';
-  document.getElementById('o-notes').value   = r?.notes  ||'';
-  document.getElementById('o-status').value  = r?.status ||'Ordered';
-  if(r?.receipt){
-    tmpReceipt.o=r.receipt; tmpReceipt.oType=r.receiptType||'img';
-    renderReceiptPrev('o',r.receiptName||'receipt.pdf',tmpReceipt.oType);
-  }
+  document.getElementById('form-out-title').textContent=key?'Edit Shipment':'New Shipment';
+  document.getElementById('o-title').value = r?.title || (r?.custId?custName(r.custId):'') || '';
+  document.getElementById('o-date').value  = r?.date  || TODAY();
+  document.getElementById('o-notes').value = r?.notes || '';
+  const b = bucketsOf(r);
+  tmpPhotos.out = {a:b.a, b:b.b};
+  renderPhotoGallery('out','a'); renderPhotoGallery('out','b');
+  const f1=document.getElementById('o-loaded-file'); if(f1) f1.value='';
+  const f2=document.getElementById('o-delivered-file'); if(f2) f2.value='';
   openOv('form-out');
 }
 
-function toggleAltAddress(){
-  const on = document.getElementById('o-alt-addr-chk').checked;
-  document.getElementById('o-alt-addr-wrap').style.display = on ? 'block' : 'none';
-  if(!on) document.getElementById('o-alt-address').value = '';
-}
-
-function dropPinHere(){
-  const status = document.getElementById('o-pin-status');
-  if(!navigator.geolocation){ status.textContent = "Location isn't available on this device/browser."; return; }
-  status.textContent = 'Getting your location…';
-  navigator.geolocation.getCurrentPosition(pos=>{
-    const {latitude,longitude} = pos.coords;
-    document.getElementById('o-maplink').value = `https://www.google.com/maps/search/?api=1&query=${latitude},${longitude}`;
-    status.textContent = '✓ Pin dropped at your current location.';
-  }, err=>{
-    status.textContent = 'Could not get your location: '+err.message;
-  }, {enableHighAccuracy:true, timeout:10000});
-}
-
 function saveOut(){
-  const custId = custPickerState.out.custId;
-  if(!custId){alert('Please select or add a customer.');return;}
-  const useAltAddr = document.getElementById('o-alt-addr-chk').checked;
+  const title = document.getElementById('o-title').value.trim();
+  if(!title){ alert('Please enter a title (who/what this shipment is for).'); return; }
   const rec={
-    custId,
-    date:document.getElementById('o-date').value,
-    window:document.getElementById('o-window').value.trim(),
-    driver:document.getElementById('o-driver').value.trim(),
-    assignees: assigneePickerState.out.slice(),
-    altAddress: useAltAddr ? document.getElementById('o-alt-address').value.trim() : '',
-    mapLink:document.getElementById('o-maplink').value.trim(),
-    notes:document.getElementById('o-notes').value.trim(),
-    status:document.getElementById('o-status').value,
-    receipt:tmpReceipt.o||'', receiptType:tmpReceipt.oType||'',
+    title,
+    date: document.getElementById('o-date').value,
+    notes: document.getElementById('o-notes').value.trim(),
+    loadedPhotos: tmpPhotos.out.a.slice(),
+    deliveredPhotos: tmpPhotos.out.b.slice(),
     updated:new Date().toISOString()
   };
   if(editKey.out){ R.out.child(editKey.out).update(rec).catch(e=>console.error(e)); }
@@ -2160,339 +1873,111 @@ function saveOut(){
   closeAll();
 }
 
-function setOutStatus(key, status){
-  R.out.child(key).update({status, updated:new Date().toISOString()});
-  const r = outRecs.find(x=>x._k===key);
-  if(r) notifyAssignees('out', r, `${custName(r.custId)}'s delivery is now: ${status}`);
-  closeAll();
-}
-function markDelivered(key){
-  R.out.child(key).update({status:'Delivered', updated:new Date().toISOString()});
-  const r = outRecs.find(x=>x._k===key);
-  if(r) notifyAssignees('out', r, `${custName(r.custId)}'s delivery is complete.`);
-  closeAll();
-}
-
-function toggleShowDelivered(){
-  showDelivered = !showDelivered;
-  document.getElementById('chip-show-delivered').classList.toggle('on', showDelivered);
-  renderOut();
-}
-
 function openDetOut(key){
   const r=outRecs.find(x=>x._k===key); if(!r) return;
-  const statusBtns=OUT_STATUS.map(s=>`
-    <button class="sbtn${s===r.status?' ':' '}" style="background:${s===r.status?'var(--g3)':OUT_COL[s]};${s===r.status?'opacity:.5;cursor:default':''}"
-      onclick="${s===r.status?'':s==='Delivered'?`markDelivered('${key}')`:`setOutStatus('${key}','${s}')`}" ${s===r.status?'disabled':''}>
-      ${s===r.status?'✓ ':''}${esc(s)}</button>`).join('');
-  const phone = custPhone(r.custId);
-  document.getElementById('det-out-title').textContent=custName(r.custId);
+  const title = r.title || (r.custId?custName(r.custId):'') || 'Shipment';
+  const b = bucketsOf(r);
+  document.getElementById('det-out-title').textContent=title;
   document.getElementById('det-out-body').innerHTML=`
-    <div class="dsec"><div class="dsec-title">Status</div><div class="status-row">${statusBtns}</div>
-      ${r.status!=='Delivered'?`<div style="margin-top:8px"><button class="sbtn-danger" style="width:100%" onclick="openFailModal('${key}')">❌ Couldn't Deliver</button></div>`:''}
-    </div>
-    ${r.lastAttemptReason?`<div class="dsec"><div class="dsec-title">Delivery Attempts (${r.attemptCount||1})</div>
-      <div class="dgrid">
-        <div><div class="dlbl">Last Attempt</div><div class="dval" style="color:var(--red);font-weight:700">${esc(r.lastAttemptReason)}</div></div>
-        <div><div class="dlbl">When</div><div class="dval">${esc(r.lastAttemptAt||'—')}</div></div>
-        ${r.lastAttemptNotes?`<div style="grid-column:1/-1"><div class="dlbl">Notes</div><div class="dval" style="white-space:pre-wrap">${esc(r.lastAttemptNotes)}</div></div>`:''}
-      </div>
-      ${r.lastAttemptPhoto?`<img src="${r.lastAttemptPhoto}" style="max-width:100%;margin-top:8px;border:1px solid var(--bd);border-radius:6px;cursor:pointer" onclick="document.getElementById('lb-img').src='${r.lastAttemptPhoto}';document.getElementById('lightbox').classList.add('open')" alt="attempt photo">`:''}
-    </div>`:''}
-    <div class="dsec"><div class="dsec-title">Customer</div>
-      <div class="dgrid">
-        <div><div class="dlbl">Name</div><div class="dval">${esc(custName(r.custId))}</div></div>
-        <div><div class="dlbl">Phone</div><div class="dval">${esc(phone||'—')}</div></div>
-        <div style="grid-column:1/-1"><div class="dlbl">${r.altAddress?'Delivery Address (different from file)':'Address'}</div><div class="dval">${esc(deliveryAddr(r)||'—')}</div></div>
-      </div>
-      <div class="notify-row">
-        ${phone?`<button class="sbtn-ghost" onclick="textDeliveryCustomer('${key}')">💬 Text Customer</button>`:''}
-        <button class="sbtn-ghost" onclick="openCoworkerPopup('out','${key}')">👥 Text Coworker</button>
-        ${r.mapLink?`<a href="${esc(r.mapLink)}" target="_blank" rel="noopener" class="sbtn-ghost" style="text-decoration:none;display:inline-block">📍 Open in Maps</a>`:''}
-      </div>
-    </div>
     <div class="dsec"><div class="dsec-title">Details</div>
       <div class="dgrid">
-        <div><div class="dlbl">Date</div><div class="dval">${fmtDate(r.date)}</div></div>
-        ${r.window?`<div><div class="dlbl">Time Window</div><div class="dval">${esc(r.window)}</div></div>`:''}
-        ${r.driver?`<div><div class="dlbl">Driver</div><div class="dval">${esc(r.driver)}</div></div>`:''}
+        ${r.date?`<div><div class="dlbl">Date</div><div class="dval">${fmtDate(r.date)}</div></div>`:''}
         ${r.createdBy?`<div><div class="dlbl">Added By</div><div class="dval">${esc(r.createdBy)}</div></div>`:''}
-        ${(r.assignees&&r.assignees.length)?`<div><div class="dlbl">Notify</div><div class="dval">${esc(r.assignees.map(a=>a.name).join(', '))}</div></div>`:''}
         ${r.notes?`<div style="grid-column:1/-1"><div class="dlbl">Notes</div><div class="dval" style="white-space:pre-wrap">${esc(r.notes)}</div></div>`:''}
       </div>
+      <div class="notify-row">
+        <button class="sbtn-ghost" onclick="openCoworkerPopup('out','${key}')">👥 Text Coworker</button>
+      </div>
     </div>
-    ${r.receipt?`<div class="dsec"><div class="dsec-title">Receipt</div>
-      ${r.receiptType==='img'?`<img src="${r.receipt}" style="max-width:100%;border:1px solid var(--bd);border-radius:6px;cursor:pointer" onclick="document.getElementById('lb-img').src='${r.receipt}';document.getElementById('lightbox').classList.add('open')" alt="receipt">`:
-      `<div class="receipt-prev-pdf" style="cursor:pointer" onclick="window.open('${r.receipt}','_blank')"><span>📄</span><span>View Receipt PDF</span></div>`}
-    </div>`:''}
-    <div class="dsec"><div class="dsec-title">Proof of Delivery</div>
-      <div class="pod-row">
-        <div class="pod-row-body">
-          <div class="pod-row-lbl">Delivery Photo</div>
-          ${r.deliveryPhoto?`<img src="${r.deliveryPhoto}" class="pod-thumb" onclick="document.getElementById('lb-img').src='${r.deliveryPhoto}';document.getElementById('lightbox').classList.add('open')" alt="delivery photo"><div class="pod-ts">${esc(r.deliveryPhotoTs||'')}</div>`:`<div class="pod-empty">No photo yet</div>`}
-        </div>
-        <button class="sbtn-ghost" onclick="openPodPhoto('${key}')">${r.deliveryPhoto?'Retake':'Add Photo'}</button>
-      </div>
-      <div class="pod-row">
-        <div class="pod-row-body">
-          <div class="pod-row-lbl">Customer Signature</div>
-          ${r.signature?`<img src="${r.signature}" class="pod-thumb pod-sig" alt="signature"><div class="pod-ts">${esc(r.signatureTs||'')}</div>`:`<div class="pod-empty">Not signed</div>`}
-        </div>
-        <button class="sbtn-ghost" onclick="openSigPad('${key}')">${r.signature?'Re-sign':'Capture'}</button>
-      </div>
-      ${(r.deliveryPhoto||r.signature)?`<div style="margin-top:10px"><button class="btn btn-ink" style="width:100%" onclick="downloadPOD('${key}')">⬇ Download Proof of Delivery</button></div>`:''}
-    </div>`;
-  document.getElementById('det-out-del').onclick=()=>requireAdminDelete('Delete this delivery? This cannot be undone.',()=>{R.out.child(key).remove();closeAll();});
+    ${photoGalleryHtml('Loading the Truck', b.a)}
+    ${photoGalleryHtml('Delivered', b.b)}`;
+  document.getElementById('det-out-del').onclick=()=>requireAdminDelete('Delete this shipment? This cannot be undone.',()=>{R.out.child(key).remove();closeAll();});
   document.getElementById('det-out-edit').onclick=()=>{closeAll();openOutForm(key);};
   openOv('det-out');
-}
-
-function textDeliveryCustomer(key){
-  const r = outRecs.find(x=>x._k===key); if(!r) return;
-  const c = custs[r.custId]||{};
-  const first = (c.first||'').trim() || 'there';
-  const msg = `Hi ${first}, this is Miller Hardware — your delivery is on its way!`;
-  sendSMS(c.phone, msg);
 }
 
 function renderOut(){
   const srch=(document.getElementById('srch-out')?.value||'').toLowerCase();
   const rows=outRecs.filter(r=>{
-    if(!showDelivered && r.status==='Delivered') return false;
-    const hay = `${custName(r.custId)} ${deliveryAddr(r)}`.toLowerCase();
+    const title = r.title || (r.custId?custName(r.custId):'') || '';
+    const hay = `${title} ${r.notes||''}`.toLowerCase();
     return !srch||hay.includes(srch);
-  });
+  }).sort((a,b)=>(b.date||b.created||'').localeCompare(a.date||a.created||''));
   const wrap=document.getElementById('out-list');
   const empty=document.getElementById('out-empty');
   if(!wrap) return;
   if(!rows.length){wrap.innerHTML='';if(empty)empty.style.display='block';}
   else{
     if(empty)empty.style.display='none';
-    wrap.innerHTML=rows.map(r=>`
-      <div class="card ${OUT_SCLS[r.status]||''}" onclick="openDetOut('${r._k}')">
+    wrap.innerHTML=rows.map(r=>{
+      const title = r.title || (r.custId?custName(r.custId):'') || 'Shipment';
+      const b = bucketsOf(r);
+      const photoCount = b.a.length+b.b.length;
+      return `
+      <div class="card" onclick="openDetOut('${r._k}')">
         <div class="crow">
           <div class="crow-body">
-            <div class="cname">${esc(custName(r.custId))}</div>
-            <div class="cmeta">${[deliveryAddr(r),fmtDate(r.date),r.window,r.driver?'Driver: '+r.driver:''].filter(Boolean).map(esc).join(' · ')}</div>
+            <div class="cname">${esc(title)}</div>
+            <div class="cmeta">${[fmtDate(r.date),r.notes?truncate(r.notes,60):'',photoCount?`📷 ${photoCount}`:''].filter(Boolean).map(esc).join(' · ')}</div>
             ${r.createdBy?`<div class="card-added-by">Added by ${esc(r.createdBy)}</div>`:''}
           </div>
-          <div class="crow-right">
-            <span class="badge ${OUT_BDGE[r.status]||''}">${r.status}</span>
-            ${(r.lastAttemptReason&&r.status!=='Delivered')?`<span class="badge b-attempted">⚠ Attempted</span>`:''}
-          </div>
-          ${r.mapLink?`<a href="${esc(r.mapLink)}" target="_blank" rel="noopener" class="card-coworker-btn" onclick="event.stopPropagation()" title="Open in Maps">📍</a>`:''}
           <button class="card-coworker-btn" onclick="event.stopPropagation();openCoworkerPopup('out','${r._k}')" title="Text a coworker">👥</button>
           <div class="chev">›</div>
         </div>
-      </div>`).join('');
+      </div>`;}).join('');
   }
-  const total=outRecs.length,ord=outRecs.filter(r=>r.status==='Ordered').length,
-    built=outRecs.filter(r=>r.status==='Built').length,
-    enr=outRecs.filter(r=>r.status==='Out for Delivery').length,
-    del=outRecs.filter(r=>r.status==='Delivered').length;
   const s=document.getElementById('out-stats');
-  if(s)s.innerHTML=`<div class="stat red"><div class="stat-lbl">Total</div><div class="stat-val">${total}</div></div><div class="stat"><div class="stat-lbl">Ordered</div><div class="stat-val">${ord}</div></div><div class="stat blue"><div class="stat-lbl">Built</div><div class="stat-val">${built}</div></div><div class="stat amber"><div class="stat-lbl">En Route</div><div class="stat-val">${enr}</div></div><div class="stat green"><div class="stat-lbl">Delivered</div><div class="stat-val">${del}</div></div>`;
-  const p=document.getElementById('p-out'); if(p)p.textContent=outRecs.filter(r=>r.status!=='Delivered').length;
+  if(s)s.innerHTML=`<div class="stat red"><div class="stat-lbl">Total</div><div class="stat-val">${outRecs.length}</div></div><div class="stat"><div class="stat-lbl">This Week</div><div class="stat-val">${countThisWeek(outRecs)}</div></div>`;
+  const p=document.getElementById('p-out'); if(p)p.textContent=outRecs.length;
 }
 
-// ── PROOF OF DELIVERY: PHOTO ──────────────────────────────────────────────────
-let _podKey = null;
-function openPodPhoto(key){
-  _podKey = key;
-  document.getElementById('pod-photo-input').click();
+// ── PHOTO GALLERIES (shared repository pattern — two labeled buckets per record) ──
+// Shipping (out): loaded (truck-loading photos) + delivered (drop-off photos).
+// Receiving (in): product (item photos) + slip (packing slip photos).
+// Legacy fallback: old records captured a single "receipt"/"deliveryPhoto"/"signature"
+// instead of the new bucketed arrays — fold them into "delivered" so nothing already
+// saved becomes invisible.
+function bucketsOf(r){
+  if(!r) return {a:[], b:[]};
+  const a = (r.loadedPhotos||r.productPhotos||[]).slice();
+  const b = (r.deliveredPhotos||r.slipPhotos||[]).slice();
+  if(r.receipt && r.receiptType==='img') b.push({data:r.receipt, ts:'Receipt'});
+  if(r.deliveryPhoto) b.push({data:r.deliveryPhoto, ts:r.deliveryPhotoTs||'Delivery Photo'});
+  if(r.signature) b.push({data:r.signature, ts:'Signature'});
+  return {a, b};
 }
-function handlePodPhoto(e){
-  const file = e.target.files[0]; if(!file) return;
-  compress(file, data => {
-    const ts = new Date().toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric',hour:'numeric',minute:'2-digit'});
-    R.out.child(_podKey).update({deliveryPhoto:data, deliveryPhotoTs:ts});
-    setTimeout(()=>openDetOut(_podKey), 100);
-  });
-  e.target.value = '';
+function photoGalleryHtml(label, photos){
+  if(!photos.length) return '';
+  return `<div class="dsec"><div class="dsec-title">${esc(label)}</div><div class="photo-gallery">${
+    photos.map(p=>`<div class="photo-thumb-wrap"><img src="${p.data}" class="photo-thumb" onclick="document.getElementById('lb-img').src='${p.data}';document.getElementById('lightbox').classList.add('open')" alt="photo"></div>`).join('')
+  }</div></div>`;
 }
-
-// ── PROOF OF DELIVERY: SIGNATURE ──────────────────────────────────────────────
-let _sigCtx=null, _sigDrawing=false, _sigHasInk=false, _sigKey=null, _sigInited=false;
-function openSigPad(key){
-  _sigKey = key; _sigHasInk = false;
-  const canvas = document.getElementById('sig-canvas');
-  _sigCtx = canvas.getContext('2d');
-  _sigCtx.clearRect(0,0,canvas.width,canvas.height);
-  _sigCtx.lineWidth=2.5; _sigCtx.lineCap='round'; _sigCtx.lineJoin='round'; _sigCtx.strokeStyle='#1a1a1a';
-  if(!_sigInited){ initSigPad(); _sigInited=true; }
-  openOv('sig-modal');
-}
-function initSigPad(){
-  const canvas = document.getElementById('sig-canvas');
-  const xy = e => { const r=canvas.getBoundingClientRect(); return {x:(e.clientX-r.left)*(canvas.width/r.width), y:(e.clientY-r.top)*(canvas.height/r.height)}; };
-  canvas.addEventListener('pointerdown', e=>{ _sigDrawing=true; _sigHasInk=true; const p=xy(e); _sigCtx.beginPath(); _sigCtx.moveTo(p.x,p.y); try{canvas.setPointerCapture(e.pointerId);}catch(_){} e.preventDefault(); });
-  canvas.addEventListener('pointermove', e=>{ if(!_sigDrawing) return; const p=xy(e); _sigCtx.lineTo(p.x,p.y); _sigCtx.stroke(); e.preventDefault(); });
-  canvas.addEventListener('pointerup', ()=>{ _sigDrawing=false; });
-  canvas.addEventListener('pointercancel', ()=>{ _sigDrawing=false; });
-}
-function clearSig(){
-  const canvas = document.getElementById('sig-canvas');
-  if(_sigCtx) _sigCtx.clearRect(0,0,canvas.width,canvas.height);
-  _sigHasInk = false;
-}
-function saveSig(){
-  if(!_sigHasInk){ alert('Please sign in the box first.'); return; }
-  const data = document.getElementById('sig-canvas').toDataURL('image/png');
-  const ts = new Date().toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric',hour:'numeric',minute:'2-digit'});
-  R.out.child(_sigKey).update({signature:data, signatureTs:ts});
-  const key = _sigKey;
-  closeAll();
-  setTimeout(()=>openDetOut(key), 100);
-}
-
-// ── COULDN'T DELIVER (failed attempt) ─────────────────────────────────────────
-let _failKey = null, tmpFailPhoto = null;
-function openFailModal(key){
-  _failKey = key; tmpFailPhoto = null;
-  document.getElementById('fail-reason').value = 'Nobody Home';
-  document.getElementById('fail-notes').value = '';
-  const fi=document.getElementById('fail-photo-file'); if(fi) fi.value='';
-  const prev=document.getElementById('fail-photo-prev'); if(prev) prev.innerHTML='';
-  closeAll();
-  openOv('fail-modal');
-}
-function handleFailPhoto(e){
-  const file = e.target.files[0]; if(!file) return;
-  compress(file, data => {
-    tmpFailPhoto = data;
-    document.getElementById('fail-photo-prev').innerHTML = `<div class="receipt-prev"><img src="${data}" alt="issue photo"><button class="receipt-clear" onclick="clearFailPhoto()">✕</button></div>`;
-  });
-  e.target.value = '';
-}
-function clearFailPhoto(){
-  tmpFailPhoto = null;
-  document.getElementById('fail-photo-prev').innerHTML = '';
-  document.getElementById('fail-photo-file').value = '';
-}
-function saveFailedAttempt(){
-  if(!_failKey) return;
-  const existing = outRecs.find(x=>x._k===_failKey);
-  const ts = new Date().toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric',hour:'numeric',minute:'2-digit'});
-  const upd = {
-    status: 'Built',
-    lastAttemptReason: document.getElementById('fail-reason').value,
-    lastAttemptNotes: document.getElementById('fail-notes').value.trim(),
-    lastAttemptAt: ts,
-    attemptCount: (existing?.attemptCount||0) + 1,
-    updated: new Date().toISOString()
-  };
-  if(tmpFailPhoto){ upd.lastAttemptPhoto = tmpFailPhoto; }
-  const key = _failKey;
-  R.out.child(key).update(upd);
-  if(existing) notifyAssignees('out', existing, `Couldn't deliver to ${custName(existing.custId)}: ${upd.lastAttemptReason}. Back to Built.`);
-  closeAll();
-  setTimeout(()=>openDetOut(key), 100);
-}
-
-// ── DOWNLOAD PROOF OF DELIVERY (PDF) ──────────────────────────────────────────
-function loadImgDims(dataUrl){
-  return new Promise(resolve=>{
-    const img = new Image();
-    img.onload = ()=> resolve({w:img.naturalWidth, h:img.naturalHeight});
-    img.onerror = ()=> resolve(null);
-    img.src = dataUrl;
-  });
-}
-
-async function downloadPOD(key){
-  const r = outRecs.find(x=>x._k===key); if(!r) return;
-  if(!(window.jspdf && window.jspdf.jsPDF)){ alert('PDF tool is still loading — give it a second and tap Download again.'); return; }
-  const jsPDF = window.jspdf.jsPDF;
-  const doc = new jsPDF({unit:'pt', format:'letter'});
-  const M = 54, MAXW = 500;
-  let y = 58;
-  const name = custName(r.custId);
-
-  doc.setFont('helvetica','bold'); doc.setFontSize(16);
-  doc.text('MILLER HARDWARE — PROOF OF DELIVERY', M, y);
-  y += 26;
-
-  doc.setFontSize(10);
-  const rows = [
-    ['Customer', name],
-    ['Phone', custPhone(r.custId)||'—'],
-    [r.altAddress?'Delivery Address (different from file)':'Address', deliveryAddr(r)||'—'],
-    ['Delivery Date', fmtDate(r.date)]
-  ];
-  if(r.window) rows.push(['Window', r.window]);
-  if(r.driver) rows.push(['Driver', r.driver]);
-  if(r.notes) rows.push(['Notes', r.notes]);
-  rows.forEach(([label,val])=>{
-    doc.setFont('helvetica','bold'); doc.text(label+':', M, y);
-    doc.setFont('helvetica','normal');
-    const lines = doc.splitTextToSize(String(val), MAXW-120);
-    doc.text(lines, M+120, y);
-    y += 14*lines.length;
-  });
-  y += 16;
-
-  if(r.deliveryPhoto){
-    const dims = await loadImgDims(r.deliveryPhoto);
-    if(dims && dims.w){
-      const w = Math.min(MAXW, dims.w);
-      const h = w * (dims.h/dims.w);
-      if(y+30+h > 730){ doc.addPage(); y=58; }
-      doc.setFont('helvetica','bold'); doc.setFontSize(11); doc.setTextColor(0);
-      doc.text('Delivery Photo', M, y); y += 14;
-      doc.addImage(r.deliveryPhoto, 'JPEG', M, y, w, h);
-      y += h + 20;
-    }
-  }
-  if(r.signature){
-    const dims = await loadImgDims(r.signature);
-    if(dims && dims.w){
-      const w = Math.min(260, dims.w);
-      const h = w * (dims.h/dims.w);
-      if(y+40+h > 730){ doc.addPage(); y=58; }
-      doc.setFont('helvetica','bold'); doc.setFontSize(11); doc.setTextColor(0);
-      doc.text('Customer Signature', M, y); y += 14;
-      doc.addImage(r.signature, 'PNG', M, y, w, h);
-      y += h + 8;
-      doc.setFont('helvetica','normal'); doc.setFontSize(9); doc.setTextColor(130);
-      doc.text(r.signatureTs||'', M, y);
-    }
-  }
-  const safeName = (name||'Delivery').replace(/[^a-zA-Z0-9]/g,'') || 'Delivery';
-  doc.save(`Miller-Delivery-${safeName}-${r.date||TODAY()}.pdf`);
-}
-
-// ── RECEIPT HANDLER ───────────────────────────────────────────────────────────
-function handleReceipt(e, which){
-  const file = e.target.files[0]; if(!file) return;
-  if(file.type==='application/pdf'){
-    const reader = new FileReader();
-    reader.onload = ev => {
-      tmpReceipt[which] = ev.target.result;
-      tmpReceipt[which+'Type'] = 'pdf';
-      renderReceiptPrev(which, file.name, 'pdf');
-    };
-    reader.readAsDataURL(file);
-  } else {
-    compress(file, data => {
-      tmpReceipt[which] = data;
-      tmpReceipt[which+'Type'] = 'img';
-      renderReceiptPrev(which, null, 'img');
+let tmpPhotos = { out:{a:[],b:[]}, in:{a:[],b:[]} };
+function handlePhotoAdd(e, prefix, bucket){
+  const files = Array.from(e.target.files||[]);
+  files.forEach(file=>{
+    compress(file, data=>{
+      tmpPhotos[prefix][bucket].push({data, ts:new Date().toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'})});
+      renderPhotoGallery(prefix, bucket);
     });
-  }
+  });
+  e.target.value = '';
 }
-function renderReceiptPrev(which, name, type){
-  const el = document.getElementById(which+'-receipt-prev'); if(!el) return;
-  if(type==='img'){
-    el.innerHTML = `<div class="receipt-prev"><img src="${tmpReceipt[which]}" alt="receipt"><button class="receipt-clear" onclick="clearReceipt('${which}')">✕</button></div>`;
-  } else {
-    el.innerHTML = `<div class="receipt-prev"><div class="receipt-prev-pdf"><span>📄</span><span>${esc(name||'document.pdf')}</span></div><button class="receipt-clear" style="position:static;margin-top:6px;display:block" onclick="clearReceipt('${which}')">✕ Remove</button></div>`;
-  }
+function removeTmpPhoto(prefix, bucket, idx){
+  tmpPhotos[prefix][bucket].splice(idx,1);
+  renderPhotoGallery(prefix, bucket);
 }
-function clearReceipt(which){
-  tmpReceipt[which]=null; tmpReceipt[which+'Type']=null;
-  const el=document.getElementById(which+'-receipt-prev'); if(el)el.innerHTML='';
-  const fi=document.getElementById(which+'-receipt-file'); if(fi)fi.value='';
+function renderPhotoGallery(prefix, bucket){
+  const el = document.getElementById(prefix+'-'+bucket+'-gallery'); if(!el) return;
+  el.innerHTML = tmpPhotos[prefix][bucket].map((p,i)=>`
+    <div class="photo-thumb-wrap"><img src="${p.data}" class="photo-thumb" alt="photo"><button type="button" class="receipt-clear" onclick="removeTmpPhoto('${prefix}','${bucket}',${i})">✕</button></div>`).join('');
 }
+function truncate(s,n){ return s.length>n ? s.slice(0,n).trim()+'…' : s; }
+function countThisWeek(recs){
+  const cutoff = new Date(Date.now()-7*24*60*60*1000).toISOString();
+  return recs.filter(r=>r.created && r.created>=cutoff).length;
+}
+
 function compress(file, cb){
   const img=new Image(), reader=new FileReader();
   reader.onload=ev=>{
@@ -2506,80 +1991,67 @@ function compress(file, cb){
   };reader.readAsDataURL(file);
 }
 
-// ── INBOUND / INCOMING ────────────────────────────────────────────────────────
-const IN_STATUS=['Ordered','Partial','Received'];
-function effectiveInStatus(r){ return (r.status==='Ordered'&&r.expected&&r.expected<TODAY())?'Overdue':r.status; }
-const IN_COL={'Ordered':'var(--blue)','Partial':'var(--amber)','Received':'var(--green)','Overdue':'var(--red)'};
-const IN_BDGE={'Ordered':'b-expected','Partial':'b-partial','Received':'b-received','Overdue':'b-overdue'};
-const IN_SCLS={'Ordered':'s-expected','Partial':'s-partial','Received':'s-received','Overdue':'s-overdue'};
-
-function toggleSpecOrderUI(){
-  const on = document.getElementById('i-spec').checked;
-  document.getElementById('i-cust-wrap').style.display = on ? 'block' : 'none';
-  if(on) renderCustPicker('in');
-}
-
+// ── RECEIVING (simple repository: vendor, date, notes, product/slip photos) ──
 function openInForm(key){
   editKey.in=key||null;
   const r=key?inRecs.find(x=>x._k===key):null;
-  document.getElementById('form-in-title').textContent=key?'Edit Inbound':'New Inbound Order';
-  document.getElementById('i-vendor').value  =r?.vendor  ||'';
-  document.getElementById('i-po').value      =r?.po      ||'';
-  document.getElementById('i-items').value   =r?.items   ||'';
-  document.getElementById('i-exp').value     =r?.expected||'';
-  document.getElementById('i-status').value  =r?.status  ||'Ordered';
-  document.getElementById('i-rcvdate').value =r?.rcvdate ||'';
-  document.getElementById('i-notes').value   =r?.notes   ||'';
-  document.getElementById('i-spec').checked  = !!r?.isSpecialOrder;
-  custPickerState.in.custId = r?.custId || null;
-  assigneePickerState.in = r?.assignees ? r.assignees.map(a=>({...a})) : [];
-  renderAssigneePicker('in');
-  toggleSpecOrderUI();
+  document.getElementById('form-in-title').textContent=key?'Edit Receiving Log':'New Receiving Log';
+  document.getElementById('i-vendor').value = r?.vendor || '';
+  document.getElementById('i-date').value   = r?.date   || TODAY();
+  document.getElementById('i-notes').value  = r?.notes  || '';
+  const b = bucketsOf(r);
+  tmpPhotos.in = {a:b.a, b:b.b};
+  renderPhotoGallery('in','a'); renderPhotoGallery('in','b');
+  const f1=document.getElementById('i-product-file'); if(f1) f1.value='';
+  const f2=document.getElementById('i-slip-file'); if(f2) f2.value='';
   openOv('form-in');
 }
 
 function saveIn(){
   const vendor=document.getElementById('i-vendor').value.trim();
   if(!vendor){alert('Vendor name is required.');return;}
-  let status=document.getElementById('i-status').value;
-  const exp=document.getElementById('i-exp').value;
-  if(status==='Ordered'&&exp&&exp<TODAY()) status='Overdue';
-  const isSpecialOrder = document.getElementById('i-spec').checked;
-  const rec={vendor,po:document.getElementById('i-po').value.trim(),items:document.getElementById('i-items').value.trim(),
-    expected:exp,status,
-    assignees: assigneePickerState.in.slice(),
-    rcvdate:document.getElementById('i-rcvdate').value,notes:document.getElementById('i-notes').value.trim(),
-    isSpecialOrder, custId: isSpecialOrder ? (custPickerState.in.custId||null) : null,
-    updated:new Date().toISOString()};
+  const rec={
+    vendor,
+    date: document.getElementById('i-date').value,
+    notes: document.getElementById('i-notes').value.trim(),
+    productPhotos: tmpPhotos.in.a.slice(),
+    slipPhotos: tmpPhotos.in.b.slice(),
+    updated:new Date().toISOString()
+  };
   if(editKey.in){ R.in.child(editKey.in).update(rec).catch(e=>console.error(e)); }
   else{ rec.created=new Date().toISOString(); rec.createdBy=myDisplayName()||'Unknown'; rec.createdByKey=myStaffKey||null; R.in.push(rec).catch(e=>console.error(e)); }
   closeAll();
 }
 
-function setInStatus(key,status){
-  const upd={status,updated:new Date().toISOString()};
-  if(status==='Received'){ upd.rcvdate=TODAY(); upd.rcvby=myDisplayName()||'Unknown'; }
-  R.in.child(key).update(upd);
-  const r = inRecs.find(x=>x._k===key);
-  if(r) notifyAssignees('in', r, `${r.vendor||'Incoming order'} is now: ${status}`);
-  closeAll();
-  if(status==='Received' && r && r.isSpecialOrder){
-    setTimeout(()=>openDetIn(key), 150);
-  }
-}
-
-function textSpecialOrderCustomer(key){
+// ── NOTIFY: ORDER ARRIVED (one-off push to whichever staff you pick) ─────────
+let _arriveKey = null;
+function openNotifyArrivePopup(key){
+  _arriveKey = key;
   const r = inRecs.find(x=>x._k===key); if(!r) return;
-  const c = custs[r.custId]||{};
-  const first = (c.first||'').trim() || 'there';
-  const msg = `Hi ${first}, this is Miller Hardware — your special order (${r.items||r.vendor||'item'}) has arrived and is ready for pickup!`;
-  sendSMS(c.phone, msg);
+  const body = document.getElementById('notify-arrive-body');
+  if(!staffList.length){
+    body.innerHTML = '<div style="font-size:.9rem;color:var(--g5);font-style:italic">No staff saved yet — add coworkers in Settings.</div>';
+  } else {
+    body.innerHTML = `<div class="staff-pick">${staffList.map(st=>`
+      <div class="staff-pick-row">
+        <span>${esc(st.name)}</span>
+        <button class="sbtn-ghost" id="arrive-btn-${st._k}" onclick="sendArrivalPush('${st._k}')">🔔 Notify</button>
+      </div>`).join('')}</div>`;
+  }
+  openOv('notify-arrive-popup');
+}
+function sendArrivalPush(staffKey){
+  const r = inRecs.find(x=>x._k===_arriveKey); if(!r) return;
+  R.notify.push({ staffKey, title:'Order Arrived', body:`${r.vendor||'An order'} has arrived.`, kind:'in', created:new Date().toISOString() });
+  R.in.child(_arriveKey).update({ arrivedNotifiedAt:new Date().toISOString(), arrivedNotifiedBy:myDisplayName()||'Unknown' });
+  const btn = document.getElementById('arrive-btn-'+staffKey);
+  if(btn){ btn.textContent='✓ Sent'; btn.disabled=true; }
 }
 
 // ── TEXT A COWORKER (works the same way across every record type) ────────────
 function buildCoworkerMsg(kind, key){
-  if(kind==='out'){ const r=outRecs.find(x=>x._k===key); if(!r) return ''; return `Heads up — delivery for ${custName(r.custId)} (${fmtDate(r.date)}) needs attention.`; }
-  if(kind==='in'){ const r=inRecs.find(x=>x._k===key); if(!r) return ''; const custLabel=r.isSpecialOrder&&r.custId?' for '+custName(r.custId):''; return `Heads up — order${custLabel} from ${r.vendor||'vendor'} (${r.items||'item'}) needs attention.`; }
+  if(kind==='out'){ const r=outRecs.find(x=>x._k===key); if(!r) return ''; return `Heads up — shipment "${r.title||'—'}" (${fmtDate(r.date)}) needs attention.`; }
+  if(kind==='in'){ const r=inRecs.find(x=>x._k===key); if(!r) return ''; return `Heads up — order from ${r.vendor||'vendor'} needs attention.`; }
   if(kind==='ol'){ const r=olRecs.find(x=>x._k===key); if(!r) return ''; return `Heads up — order list item "${r.item}" needs attention.`; }
   if(kind==='task'){ const r=taskRecs.find(x=>x._k===key); if(!r) return ''; return `Heads up — task "${r.title}" needs attention.`; }
   return '';
@@ -2605,43 +2077,24 @@ function textStaffGeneric(kind, key, staffKey){
 
 function openDetIn(key){
   const r=inRecs.find(x=>x._k===key); if(!r) return;
-  const effStatus=effectiveInStatus(r);
-  const ovd=effStatus==='Overdue';
-  const displayStatuses=ovd?['Overdue','Ordered','Partial','Received']:IN_STATUS;
-  const statusBtns=displayStatuses.map(s=>{const isCur=s===effStatus;return`
-    <button class="sbtn" style="background:${isCur?'var(--g3)':IN_COL[s]};${isCur?'opacity:.5;cursor:default':''}"
-      onclick="${isCur?'':`setInStatus('${key}','${s}')`}" ${isCur?'disabled':''}>
-      ${isCur?'✓ ':''}${esc(s)}</button>`;}).join('');
-  document.getElementById('det-in-title').textContent=r.vendor||'Inbound';
-  const custPhoneOnFile = r.isSpecialOrder && r.custId ? custPhone(r.custId) : '';
+  const b = bucketsOf(r);
+  document.getElementById('det-in-title').textContent=r.vendor||'Receiving Log';
   document.getElementById('det-in-body').innerHTML=`
-    <div class="dsec"><div class="dsec-title">Status</div><div class="status-row">${statusBtns}</div></div>
-    ${r.isSpecialOrder?`<div class="dsec"><div class="dsec-title">Special Order <span class="badge b-spec" style="margin-left:6px">Customer Order</span></div>
+    <div class="dsec"><div class="dsec-title">Details</div>
       <div class="dgrid">
-        <div><div class="dlbl">Customer</div><div class="dval">${esc(custName(r.custId))}</div></div>
-        ${custPhoneOnFile?`<div><div class="dlbl">Phone</div><div class="dval">${esc(custPhoneOnFile)}</div></div>`:''}
-      </div>
-    </div>`:''}
-    <div class="dsec"><div class="dsec-title">Order Info</div>
-      <div class="dgrid">
-        <div><div class="dlbl">Vendor</div><div class="dval">${esc(r.vendor||'—')}</div></div>
-        <div><div class="dlbl">PO Number</div><div class="dval">${esc(r.po||'—')}</div></div>
-        <div style="grid-column:1/-1"><div class="dlbl">Items</div><div class="dval" style="white-space:pre-wrap">${esc(r.items||'—')}</div></div>
-        <div><div class="dlbl">Expected</div><div class="dval" style="${ovd?'color:var(--red);font-weight:700':''}">${fmtDate(r.expected)}${ovd?' ⚠️':''}</div></div>
-        ${r.rcvdate?`<div><div class="dlbl">Received</div><div class="dval">${fmtDate(r.rcvdate)}</div></div>`:''}
-        ${r.rcvby?`<div><div class="dlbl">Received By</div><div class="dval">${esc(r.rcvby)}</div></div>`:''}
+        ${r.date?`<div><div class="dlbl">Date</div><div class="dval">${fmtDate(r.date)}</div></div>`:''}
         ${r.createdBy?`<div><div class="dlbl">Added By</div><div class="dval">${esc(r.createdBy)}</div></div>`:''}
-        ${(r.assignees&&r.assignees.length)?`<div><div class="dlbl">Notify</div><div class="dval">${esc(r.assignees.map(a=>a.name).join(', '))}</div></div>`:''}
+        ${r.arrivedNotifiedAt?`<div><div class="dlbl">Arrival Notified</div><div class="dval">${esc(r.arrivedNotifiedBy||'')}</div></div>`:''}
         ${r.notes?`<div style="grid-column:1/-1"><div class="dlbl">Notes</div><div class="dval" style="white-space:pre-wrap">${esc(r.notes)}</div></div>`:''}
       </div>
-    </div>
-    <div class="dsec"><div class="dsec-title">Notify</div>
       <div class="notify-row">
-        ${custPhoneOnFile?`<button class="sbtn-ghost" onclick="textSpecialOrderCustomer('${key}')">💬 Text Customer</button>`:''}
+        <button class="sbtn-ghost" onclick="openNotifyArrivePopup('${key}')">📬 Notify: Order Arrived</button>
         <button class="sbtn-ghost" onclick="openCoworkerPopup('in','${key}')">👥 Text Coworker</button>
       </div>
-    </div>`;
-  document.getElementById('det-in-del').onclick=()=>requireAdminDelete('Delete this inbound order? This cannot be undone.',()=>{R.in.child(key).remove();closeAll();});
+    </div>
+    ${photoGalleryHtml('Product Photos', b.a)}
+    ${photoGalleryHtml('Packing Slip', b.b)}`;
+  document.getElementById('det-in-del').onclick=()=>requireAdminDelete('Delete this receiving log? This cannot be undone.',()=>{R.in.child(key).remove();closeAll();});
   document.getElementById('det-in-edit').onclick=()=>{closeAll();openInForm(key);};
   openOv('det-in');
 }
@@ -2649,36 +2102,34 @@ function openDetIn(key){
 function renderIn(){
   const srch=(document.getElementById('srch-in')?.value||'').toLowerCase();
   const rows=inRecs.filter(r=>{
-    if(r.status==='Received') return false;
-    const hay = `${r.vendor} ${r.po} ${r.items} ${r.isSpecialOrder?custName(r.custId):''}`.toLowerCase();
+    const hay = `${r.vendor||''} ${r.notes||''}`.toLowerCase();
     return !srch||hay.includes(srch);
-  });
+  }).sort((a,b)=>(b.date||b.created||'').localeCompare(a.date||a.created||''));
   const wrap=document.getElementById('in-list');
   const empty=document.getElementById('in-empty');
   if(!wrap) return;
   if(!rows.length){wrap.innerHTML='';if(empty)empty.style.display='block';}
   else{
     if(empty)empty.style.display='none';
-    wrap.innerHTML=rows.map(r=>{const ds=effectiveInStatus(r);return`
-      <div class="card ${IN_SCLS[ds]||''}" onclick="openDetIn('${r._k}')">
+    wrap.innerHTML=rows.map(r=>{
+      const b = bucketsOf(r);
+      const photoCount = b.a.length+b.b.length;
+      return `
+      <div class="card" onclick="openDetIn('${r._k}')">
         <div class="crow">
           <div class="crow-body">
-            <div class="cname">${esc(r.vendor||'—')}${r.isSpecialOrder?' <span class="badge b-spec" style="font-size:.62rem;vertical-align:middle">Special Order</span>':''}</div>
-            <div class="cmeta">${[r.po?'PO: '+r.po:'',r.isSpecialOrder?'For: '+custName(r.custId):'',fmtDate(r.expected)].filter(Boolean).map(esc).join(' · ')}</div>
+            <div class="cname">${esc(r.vendor||'—')}</div>
+            <div class="cmeta">${[fmtDate(r.date),r.notes?truncate(r.notes,60):'',photoCount?`📷 ${photoCount}`:''].filter(Boolean).map(esc).join(' · ')}</div>
             ${r.createdBy?`<div class="card-added-by">Added by ${esc(r.createdBy)}</div>`:''}
           </div>
-          <div class="crow-right"><span class="badge ${IN_BDGE[ds]||''}">${ds}</span></div>
           <button class="card-coworker-btn" onclick="event.stopPropagation();openCoworkerPopup('in','${r._k}')" title="Text a coworker">👥</button>
           <div class="chev">›</div>
         </div>
       </div>`;}).join('');
   }
-  const exp=inRecs.filter(r=>r.status==='Ordered').length,
-    ov=inRecs.filter(r=>r.status==='Overdue').length,
-    rcv=inRecs.filter(r=>r.status==='Received').length;
   const s=document.getElementById('in-stats');
-  if(s)s.innerHTML=`<div class="stat blue"><div class="stat-lbl">Ordered</div><div class="stat-val">${exp}</div></div><div class="stat red"><div class="stat-lbl">Overdue</div><div class="stat-val">${ov}</div></div><div class="stat amber"><div class="stat-lbl">Partial</div><div class="stat-val">${inRecs.filter(r=>r.status==='Partial').length}</div></div><div class="stat green"><div class="stat-lbl">Received</div><div class="stat-val">${rcv}</div></div>`;
-  const p=document.getElementById('p-in'); if(p)p.textContent=inRecs.filter(r=>r.status!=='Received').length;
+  if(s)s.innerHTML=`<div class="stat blue"><div class="stat-lbl">Total</div><div class="stat-val">${inRecs.length}</div></div><div class="stat"><div class="stat-lbl">This Week</div><div class="stat-val">${countThisWeek(inRecs)}</div></div>`;
+  const p=document.getElementById('p-in'); if(p)p.textContent=inRecs.length;
 }
 
 // ── ORDER LIST ────────────────────────────────────────────────────────────────
@@ -3054,13 +2505,13 @@ function csvRow(arr){return arr.map(v=>{const s=String(v==null?'':v).replace(/"/
 function exportCSV(which){
   let rows='',name='';
   if(which==='out'){
-    name=`miller-deliveries-${TODAY()}.csv`;
-    rows=csvRow(['Customer','Phone','Address','Map Link','Date','Window','Driver','Status','Added By','Last Attempt','Notes']);
-    outRecs.forEach(r=>rows+=csvRow([custName(r.custId),custPhone(r.custId),deliveryAddr(r),r.mapLink||'',r.date||'',r.window||'',r.driver||'',r.status||'',r.createdBy||'',r.lastAttemptReason||'',r.notes||'']));
+    name=`miller-shipping-${TODAY()}.csv`;
+    rows=csvRow(['Title','Date','Added By','Notes','Loaded Photos','Delivered Photos']);
+    outRecs.forEach(r=>{const b=bucketsOf(r);rows+=csvRow([r.title||(r.custId?custName(r.custId):'')||'',r.date||'',r.createdBy||'',r.notes||'',b.a.length,b.b.length]);});
   } else if(which==='in'){
-    name=`miller-inbound-${TODAY()}.csv`;
-    rows=csvRow(['Vendor','PO','Items','Expected','Status','Special Order For','Received By','Added By','Notes']);
-    inRecs.forEach(r=>rows+=csvRow([r.vendor||'',r.po||'',r.items||'',r.expected||'',r.status||'',r.isSpecialOrder?custName(r.custId):'',r.rcvby||'',r.createdBy||'',r.notes||'']));
+    name=`miller-receiving-${TODAY()}.csv`;
+    rows=csvRow(['Vendor','Date','Added By','Notes','Product Photos','Packing Slip Photos','Arrival Notified By']);
+    inRecs.forEach(r=>{const b=bucketsOf(r);rows+=csvRow([r.vendor||'',r.date||r.expected||'',r.createdBy||'',r.notes||'',b.a.length,b.b.length,r.arrivedNotifiedBy||'']);});
   } else if(which==='ol'){
     name=`miller-order-list-${TODAY()}.csv`;
     rows=csvRow(['Item','Qty on Hand','Urgency','Added By','Notes']);
@@ -3070,7 +2521,7 @@ function exportCSV(which){
 }
 function exportJSON(){
   const data={exportDate:new Date().toISOString(),source:'Miller Hardware Delivery — Yellville',
-    deliveries:outRecs.map(({_k,...r})=>({key:_k,customer:custName(r.custId),...r})),
+    deliveries:outRecs.map(({_k,...r})=>({key:_k,...r})),
     inbound:inRecs.map(({_k,...r})=>({key:_k,...r})),
     order_list:olRecs.map(({_k,...r})=>({key:_k,...r})),
     tasks:taskRecs.map(({_k,...r})=>({key:_k,...r}))};
@@ -3157,23 +2608,23 @@ function guideSections(){return [
 ['1. Getting Started (No Password)',
  "<p>Open the app — no login screen, it just opens straight up. <strong>The first time on a device</strong>, it'll ask for your name (no password, nothing to remember) — this is what lets people assign you tasks and deliveries and actually get your phone to notify you about them. It's required, there's no skipping it.</p><p>Right after that, it'll walk you through adding the app to your home screen. Both only happen once per device — after that, it just opens straight into the app every time.</p><p>Wrong name showing, or handing the phone to someone else? Tap <strong>\"Not You?\"</strong> in the top right to switch.</p>"],
 ['2. The Tabs, at a Glance',
- "<ul><li><strong>Dashboard</strong> — calendar, today's stats, and your daily checklist.</li><li><strong>Deliveries</strong> — everything going out; tap + New to schedule one.</li><li><strong>Incoming</strong> — shipments coming in from vendors, including special orders for customers.</li><li><strong>Order List</strong> — yard items running low. No UPCs here — that's the POS's job.</li><li><strong>Equipment</strong> — trucks, forklifts, trailers — daily/weekly/monthly checks and an issue log for each one.</li><li><strong>Tasks</strong> — anything with a due date that isn't a delivery or a shipment.</li><li><strong>Settings</strong> — recurring checklist tasks, equipment check types, staff for texting, hours, and backups.</li></ul>"],
-['3. Scheduling a Delivery',
- "<ol><li>Tap <strong>+ New</strong> on the Deliveries tab.</li><li><strong>Customer:</strong> search by name or phone. New customer? Type their name, tap <strong>+ Add New Customer</strong>, and fill in phone/address — this customer is now shared with the Saw Shop app too. <strong>One extra step for brand-new customers only:</strong> since this writes to the shared customer list, it'll ask you to sign in with a real account (the same login as the Saw Shop app) the first time — ask Michael if you don't have one. Everything else in this app never asks you to sign in.</li><li>Set the <strong>date</strong>, <strong>time window</strong>, and <strong>driver</strong>.</li><li>Delivering somewhere other than the address on file? Check <strong>\"Deliver to a different address\"</strong> and type it in.</li><li>Want an exact drop-off spot? Tap <strong>📍 Drop a Pin</strong> while standing at the location, or paste a Google Maps link if you already have one.</li><li>Add notes, attach a receipt if you have one, and tap <strong>Save Delivery</strong>.</li></ol>"],
-['4. Running a Delivery',
- "<p>Tap a delivery card to open it. Move it through <strong>Ordered → Built → Out for Delivery → Delivered</strong> with the status buttons — \"Built\" means it's staged and ready to load. Whoever added the delivery, plus anyone assigned to <strong>Notify</strong>, gets a push notification every time the stage changes.</p><ul><li><strong>Couldn't complete it?</strong> Tap <strong>❌ Couldn't Deliver</strong>, pick a reason, and snap a photo if it helps (locked gate, etc.). It bounces back to Built (not all the way to Ordered) with a red \"Attempted\" badge so the next person knows what happened.</li><li>Once delivered, capture a <strong>Delivery Photo</strong> and the customer's <strong>Signature</strong> right there in the detail view.</li><li>Tap <strong>⬇ Download Proof of Delivery</strong> for a PDF with all of it — open the file and drag it straight into the Rundoo purchase.</li><li><strong>💬 Text Customer</strong> and <strong>👥 Text Coworker</strong> open a pre-filled text on your own phone — you still tap Send.</li></ul>"],
-['5. Incoming Shipments',
- "<p>Vendor, PO #, items, and expected date — status runs <strong>Ordered → Partial → Received</strong> (auto-flags <strong>Overdue</strong> if the expected date passes). Assign up to 3 people to <strong>Notify</strong> and they'll get a push every time the status changes.</p><p>If it's a <strong>special order for a specific customer</strong>, check the box and link their name — once you mark it <strong>Received</strong>, a Text Customer button appears so you can let them know it's ready.</p><p>Marking something Received automatically records who received it and when — no need to type your name.</p>"],
+ "<ul><li><strong>Dashboard</strong> — calendar, today's stats, and your daily checklist. The calendar doubles as a lookback: tap any day to see what shipped or came in.</li><li><strong>Shipping</strong> — a log of what's gone out; tap + New to start one.</li><li><strong>Receiving</strong> — a log of what's come in from vendors.</li><li><strong>Order List</strong> — yard items running low. No UPCs here — that's the POS's job.</li><li><strong>Equipment</strong> — trucks, forklifts, trailers — daily/weekly/monthly checks and an issue log for each one.</li><li><strong>Tasks</strong> — anything with a due date that isn't a shipment or a receiving log.</li><li><strong>Settings</strong> — recurring checklist tasks, equipment check types, staff for texting, hours, and backups.</li></ul>"],
+['3. Logging a Shipment',
+ "<ol><li>Tap <strong>+ New</strong> on the Shipping tab.</li><li><strong>Title:</strong> who or what it's for — a customer name, a job, whatever makes it findable later.</li><li>Set the <strong>date</strong> (defaults to today) and add any <strong>notes</strong> — address, gate code, special instructions.</li><li>Add photos in two spots: <strong>📷 Loading the Truck</strong> (before it leaves the yard) and <strong>📷 Delivered</strong> (once it's dropped off) — tap either one to add as many photos as you need, from the camera or your files.</li><li>Tap <strong>Save Shipment</strong>. Come back and edit it anytime to add the delivered photos once the truck's back.</li></ol>"],
+["4. A Shipment's Detail View",
+ "<p>Tap a card to see its title, date, notes, and both photo groups — tap any photo to view it full-size. Whoever added it is recorded automatically.</p><ul><li><strong>👥 Text Coworker</strong> opens a pre-filled text on your own phone to any staff member — you still tap Send.</li><li>There's no status to update — it's just a running log. When something's no longer relevant, an admin can delete it.</li></ul>"],
+['5. Logging a Receiving Order',
+ "<p>Tap <strong>+ New</strong> on the Receiving tab. Enter the <strong>vendor</strong>, a date, and any notes (short shipped, damaged cartons, etc.), then add photos in two spots: <strong>📷 Product Photos</strong> and <strong>🧾 Packing Slip</strong>.</p><p>Once it's arrived, open the log and tap <strong>📬 Notify: Order Arrived</strong> — pick whichever coworkers need to know and each one gets a push notification instantly. Tap as many names as you need; it records who sent the notification and when.</p>"],
 ['6. Order List',
  "<p>For <strong>yard and bulk items only</strong> — nothing here is tied to a UPC or the POS. Add an item, set the urgency, and it automatically shows who added it. Mark <strong>Ordered</strong> when it's on its way, <strong>Mark Done</strong> once it's in.</p>"],
 ['7. Equipment &amp; Checks',
  "<p>Every truck, forklift, or trailer gets its own record in the <strong>Equipment</strong> tab. In <strong>Settings → Types of Checks</strong>, define what gets checked (fuel, tires, straps, etc.) and how often — daily, weekly, or monthly.</p><p>On an equipment's detail page, tap <strong>✓ OK</strong> or <strong>⚠ Flag</strong> on each check. Flagging lets you add a note and a photo — it stays in that equipment's <strong>Issue Log</strong> for good, even after it's fixed. Use <strong>+ Log an Issue</strong> for anything that doesn't fit a scheduled check.</p>"],
 ['8. Tasks',
- "<p>Anything with a due date that isn't a delivery or a shipment. Give it a due date, a priority, and <strong>assign up to 3 people</strong> — they get a push notification the moment you save it.</p><p><strong>Want reminders?</strong> Set Reminder to Daily, Weekly, or One-time and a push goes out automatically until the task is marked done (the daily/weekly check runs once a day, around 8am).</p><p><strong>Inventory tasks:</strong> check \"This is an inventory list task\" and build a line-by-line list when you create it — every item you need counted or restocked. Whoever it's assigned to fills in a quantity for each item one at a time, with a progress line so nothing gets missed. When they mark it complete, you get a push back with the whole filled-in list. Regular tasks just get a free-text reply instead.</p>"],
+ "<p>Anything with a due date that isn't a shipment or a receiving log. Give it a due date, a priority, and <strong>assign up to 3 people</strong> — they get a push notification the moment you save it.</p><p><strong>Want reminders?</strong> Set Reminder to Daily, Weekly, or One-time and a push goes out automatically until the task is marked done (the daily/weekly check runs once a day, around 8am).</p><p><strong>Inventory tasks:</strong> check \"This is an inventory list task\" and build a line-by-line list when you create it — every item you need counted or restocked. Whoever it's assigned to fills in a quantity for each item one at a time, with a progress line so nothing gets missed. When they mark it complete, you get a push back with the whole filled-in list. Regular tasks just get a free-text reply instead.</p>"],
 ['9. Your Daily Rhythm',
- "<p>Start on the <strong>Dashboard</strong> — check the calendar for what's scheduled, run through your recurring checklist. Through the day: move deliveries along, mark shipments received, flag anything on the trucks that needs attention. Need another set of hands? Tap <strong>👥</strong> on any card to text a coworker from wherever you're standing, or assign them and let the push notification do the work.</p>"],
+ "<p>Start on the <strong>Dashboard</strong> — check the calendar for anything logged, run through your recurring checklist. Through the day: log shipments as trucks load and deliver, log receiving orders as they come in and notify whoever's waiting on them, flag anything on the trucks that needs attention. Need another set of hands? Tap <strong>👥</strong> on any card to text a coworker from wherever you're standing.</p>"],
 ['10. Handy Tips',
- "<ul><li><strong>👥 Text Coworker</strong> is on every card in every tab — no need to open the detail view first.</li><li><strong>Push notifications</strong> only work once you've allowed them when your phone's browser asks — if you tapped \"Block\" by mistake, you'll need to turn notifications back on for this site in your phone's browser settings.</li><li>Everything <strong>syncs live</strong> — what you change, everyone sees instantly.</li><li>The <strong>GPS pin-drop</strong> only needs you standing at the right spot once — it's saved for that delivery from then on.</li></ul>"],
+ "<ul><li><strong>👥 Text Coworker</strong> is on every card in Shipping and Receiving — no need to open the detail view first.</li><li><strong>Push notifications</strong> only work once you've allowed them when your phone's browser asks — if you tapped \"Block\" by mistake, you'll need to turn notifications back on for this site in your phone's browser settings.</li><li>Everything <strong>syncs live</strong> — what you change, everyone sees instantly.</li><li>Shipping and Receiving are simple logs on purpose — no statuses to update, just a title/vendor, notes, and photos. Use the calendar to look back and find one later.</li></ul>"],
 ["11. What's Admin-Only",
  "<p>Deleting anything — a delivery, a shipment, an order list item, a task, a piece of equipment — is limited to Michael's name (or a couple others set up as admins). Everyone else gets a message asking them to have Michael do it on his phone. Everything else — scheduling, checks, tasks, texting — is yours to run.</p>"]
 ];}
@@ -3200,7 +2651,6 @@ function printGuide(){
 }
 
 renderCal();
-renderCustPicker('out');
 </script>
 </body>
 </html>
